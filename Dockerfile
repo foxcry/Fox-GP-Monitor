@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/playwright:python AS base
+FROM mcr.microsoft.com/playwright/python:v1.48.0-jammy AS base
 
 WORKDIR /app
 
@@ -10,9 +10,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN playwright install --with-deps chromium
 
 COPY src/ ./src/
-COPY fox-gp-monitor-ui/dist/ ./fox-gp-monitor-ui/dist/
 
-RUN useradd -m -u 1000 appuser
+# Create app user with a unique UID or check if it exists
+RUN if ! id "appuser" >/dev/null 2>&1; then \
+      useradd -m appuser; \
+    fi
 USER appuser
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \

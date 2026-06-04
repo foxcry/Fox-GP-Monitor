@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import JSON, Boolean, Column, DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import DeclarativeBase, deferred
@@ -34,7 +34,7 @@ class Job(Base):
     status_candidatura = Column(String(50), default=None)
     aplicado_em = Column(DateTime(timezone=True), default=None)
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), default=lambda: datetime.now(UTC))
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), default=lambda: datetime.now(timezone.utc))
 
     def to_dict(self, include_raw_json: bool = False) -> dict:
         """Return job attributes as a dictionary, optionally including raw_json."""
@@ -69,7 +69,7 @@ class ApplicationLog(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     job_id = Column(Integer, ForeignKey("jobs.id"), nullable=False)
     status = Column(String(50))
-    checked_at = Column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+    checked_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     def __repr__(self):
         return (

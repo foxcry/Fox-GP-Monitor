@@ -1,5 +1,5 @@
 import logging
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from tenacity import retry, stop_after_attempt, wait_fixed
 

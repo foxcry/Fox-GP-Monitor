@@ -4,7 +4,7 @@ import logging
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -111,6 +111,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 app.add_middleware(SecurityHeadersMiddleware)
 
 
+@app.get("/health")
 @app.get("/api/health")
 async def api_health():
     """API health check endpoint."""
@@ -249,7 +250,7 @@ async def mark_applied(request: Request, job_id: int):
         if not job:
             raise HTTPException(status_code=404, detail="Job not found")
         job.inscrito = True
-        job.aplicado_em = datetime.now(UTC)
+        job.aplicado_em = datetime.now(timezone.utc)
         await session.commit()
     return {"success": True}
 

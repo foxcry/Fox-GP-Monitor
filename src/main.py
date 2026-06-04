@@ -3,7 +3,7 @@ import csv
 import json
 import logging
 import sys
-from datetime import UTC
+from datetime import timezone
 from pathlib import Path
 
 import typer
@@ -162,7 +162,7 @@ def apply(
                 print(f"Vaga {job_id} não encontrada.")
                 return
             job.inscrito = True
-            job.aplicado_em = datetime.now(UTC)
+            job.aplicado_em = datetime.now(timezone.utc)
             await session.commit()
             print(f"Vaga {job_id} marcada como inscrita.")
 

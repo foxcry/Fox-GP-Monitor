@@ -1,0 +1,74 @@
+<po-page-default p-title="Dashboard">
+  <div class="po-row">
+    <po-button
+      class="po-sm-12 po-md-3"
+      p-label="Coletar Agora"
+      p-kind="primary"
+      [p-loading]="collecting"
+      (p-click)="runCollection()">
+    </po-button>
+  </div>
+
+  <po-divider></po-divider>
+
+  <po-loading [p-loading]="loading"></po-loading>
+
+  <div *ngIf="hasError" class="po-row error-state">
+    <div class="po-sm-12 error-box">
+      <p>Erro ao carregar estatísticas. Tente novamente.</p>
+      <po-button p-label="Tentar novamente" p-kind="primary" (p-click)="retry()"></po-button>
+    </div>
+  </div>
+
+  <div *ngIf="!hasError && stats.total === 0 && !loading" class="po-row empty-state">
+    <div class="po-sm-12 empty-box">
+      <p>Nenhuma vaga encontrada. Realize uma coleta para começar.</p>
+    </div>
+  </div>
+
+  <div class="po-row" *ngIf="!hasError">
+    <po-widget class="po-sm-12 po-md-3" p-title="Total de Vagas">
+      <div class="stats-value">{{ stats.total }}</div>
+    </po-widget>
+    <po-widget class="po-sm-12 po-md-3" p-title="Novas">
+      <div class="stats-value stats-novas">{{ stats.novas }}</div>
+      <po-info p-label="Percentual" [p-value]="getPercent(stats.novas)"></po-info>
+    </po-widget>
+    <po-widget class="po-sm-12 po-md-3" p-title="Visualizadas">
+      <div class="stats-value stats-vistas">{{ stats.visualizadas }}</div>
+      <po-info p-label="Percentual" [p-value]="getPercent(stats.visualizadas)"></po-info>
+    </po-widget>
+    <po-widget class="po-sm-12 po-md-3" p-title="Inscritas">
+      <div class="stats-value stats-inscritas">{{ stats.inscritas }}</div>
+      <po-info p-label="Percentual" [p-value]="getPercent(stats.inscritas)"></po-info>
+    </po-widget>
+  </div>
+
+  <div class="po-row">
+    <po-widget class="po-sm-12 po-md-6" p-title="Distribuição">
+      <div *ngFor="let cat of chartCategories" class="chart-bar-row">
+        <div class="chart-bar-label">{{ cat.label }}</div>
+        <div class="chart-bar-track">
+          <div class="chart-bar-fill" [style.width.%]="getBarWidth(cat.value)" [style.background-color]="cat.color"></div>
+        </div>
+        <div class="chart-bar-value">{{ cat.value }}</div>
+      </div>
+    </po-widget>
+    <po-widget class="po-sm-12 po-md-6" p-title="Ações Rápidas">
+      <div class="quick-actions">
+        <po-button
+          p-label="Ver Vagas"
+          p-kind="primary"
+          p-icon="an an-eye"
+          p-router-link="/vagas">
+        </po-button>
+        <po-button
+          p-label="Novas Vagas"
+          p-kind="secondary"
+          p-icon="an an-star"
+          (p-click)="filterNovas()">
+        </po-button>
+      </div>
+    </po-widget>
+  </div>
+</po-page-default>

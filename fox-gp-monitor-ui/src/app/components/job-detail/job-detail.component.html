@@ -1,0 +1,102 @@
+<po-page-default p-title="Detalhe da Vaga">
+  <po-loading [p-loading]="loading"></po-loading>
+
+  <div *ngIf="error" class="po-row">
+    <div class="po-sm-12 error-box">
+      <p>{{ error }}</p>
+      <po-button p-label="Tentar novamente" p-kind="primary" (p-click)="retry()"></po-button>
+      <po-button p-label="Voltar" p-kind="tertiary" p-router-link="/vagas"></po-button>
+    </div>
+  </div>
+
+  <div *ngIf="job && !error">
+    <div class="po-row">
+      <div class="po-sm-12 po-md-8">
+        <po-widget p-title="Informações da Vaga">
+          <div class="po-row">
+            <div class="po-sm-12 po-md-6">
+              <po-info p-label="ID" [p-value]="job.id.toString()"></po-info>
+            </div>
+            <div class="po-sm-12 po-md-6">
+              <po-info p-label="Empresa" [p-value]="job.company || '-'"></po-info>
+            </div>
+          </div>
+          <po-divider></po-divider>
+          <po-info p-label="Título" [p-value]="job.name"></po-info>
+          <po-divider></po-divider>
+          <div class="po-row">
+            <div class="po-sm-12 po-md-4">
+              <po-info p-label="Tipo" [p-value]="job.workplace_type || '-'"></po-info>
+            </div>
+            <div class="po-sm-12 po-md-4">
+              <po-info p-label="Local" [p-value]="getLocation()"></po-info>
+            </div>
+            <div class="po-sm-12 po-md-4">
+              <po-info p-label="Tipo de Vaga" [p-value]="job.job_type || '-'"></po-info>
+            </div>
+          </div>
+          <po-divider></po-divider>
+          <div class="po-row">
+            <div class="po-sm-12 po-md-6">
+              <po-info p-label="Publicada em" [p-value]="formatDate(job.published_date)"></po-info>
+            </div>
+            <div class="po-sm-12 po-md-6">
+              <po-info p-label="Atualizada em" [p-value]="formatDate(job.updated_at)"></po-info>
+            </div>
+          </div>
+        </po-widget>
+
+        <po-widget p-title="Descrição" *ngIf="job.description">
+          <div class="description-text">{{ job.description }}</div>
+        </po-widget>
+      </div>
+
+      <div class="po-sm-12 po-md-4">
+        <po-widget p-title="Status">
+          <div class="status-section">
+            <po-tag [p-value]="getJobStatusLabel(job)" [p-type]="$any(getJobStatusType(job))"></po-tag>
+          </div>
+          <po-divider></po-divider>
+          <po-info p-label="Visualizada" [p-value]="job.visualizada ? 'Sim' : 'Não'"></po-info>
+          <po-info p-label="Inscrito" [p-value]="job.inscrito ? 'Sim' : 'Não'"></po-info>
+          <po-info *ngIf="job.status_candidatura" p-label="Status Candidatura" [p-value]="job.status_candidatura"></po-info>
+          <po-info *ngIf="job.aplicado_em" p-label="Aplicado em" [p-value]="formatDate(job.aplicado_em)"></po-info>
+        </po-widget>
+
+        <po-widget p-title="Ações">
+          <div class="action-buttons">
+            <po-button
+              p-label="Abrir Vaga"
+              p-kind="primary"
+              p-icon="an an-external-link"
+              aria-label="Abrir vaga no site Gupy"
+              (p-click)="openLink()">
+            </po-button>
+            <po-button
+              *ngIf="!job.visualizada"
+              p-label="Marcar como Visualizada"
+              p-kind="secondary"
+              p-icon="an an-eye"
+              aria-label="Marcar vaga como visualizada"
+              (p-click)="markAsViewed()">
+            </po-button>
+            <po-button
+              *ngIf="!job.inscrito"
+              p-label="Marcar como Inscrito"
+              p-kind="secondary"
+              p-icon="an an-check-circle"
+              aria-label="Marcar vaga como inscrita"
+              (p-click)="markAsApplied()">
+            </po-button>
+            <po-button
+              p-label="Voltar"
+              p-kind="tertiary"
+              p-icon="an an-arrow-left"
+              p-router-link="/vagas">
+            </po-button>
+          </div>
+        </po-widget>
+      </div>
+    </div>
+  </div>
+</po-page-default>

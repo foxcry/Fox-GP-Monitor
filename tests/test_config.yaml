@@ -1,0 +1,19 @@
+filter:
+  workplace_types:
+    - remote
+  sort_by: publishedDate
+  search_term: ""
+  state: ""
+  city: ""
+
+monitor:
+  interval_minutes: 30
+  max_pages: 5
+
+notifications:
+  console: true
+  discord: false
+
+applications:
+  sync: false
+  interval_minutes: 60

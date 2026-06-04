@@ -1,0 +1,155 @@
+<po-page-default p-title="Vagas Remotas Gupy">
+  <div class="po-row">
+    <po-widget class="po-sm-12 po-md-3" p-title="Total">
+      <div class="stats-value">{{ stats.total }}</div>
+    </po-widget>
+    <po-widget class="po-sm-12 po-md-3" p-title="Novas">
+      <div class="stats-value stats-novas">{{ stats.novas }}</div>
+    </po-widget>
+    <po-widget class="po-sm-12 po-md-3" p-title="Visualizadas">
+      <div class="stats-value stats-vistas">{{ stats.visualizadas }}</div>
+    </po-widget>
+    <po-widget class="po-sm-12 po-md-3" p-title="Inscritas">
+      <div class="stats-value stats-inscritas">{{ stats.inscritas }}</div>
+    </po-widget>
+  </div>
+
+  <po-divider></po-divider>
+
+  <div class="po-row toolbar">
+    <div class="po-sm-12 po-md-6">
+      <po-search
+        p-placeholder="Buscar por empresa ou vaga..."
+        [(ngModel)]="searchValue"
+        (p-search)="onSearch()"
+        (p-clear)="clearSearch()"
+        aria-label="Buscar vagas">
+      </po-search>
+    </div>
+    <div class="po-sm-12 po-md-6 filter-buttons">
+      <po-button
+        p-label="Todas"
+        [p-kind]="currentFilter === 'todas' ? 'primary' : 'secondary'"
+        (p-click)="filterTodas()">
+      </po-button>
+      <po-button
+        p-label="Novas"
+        [p-kind]="currentFilter === 'novas' ? 'primary' : 'secondary'"
+        (p-click)="filterNovas()">
+      </po-button>
+      <po-button
+        p-label="Visualizadas"
+        [p-kind]="currentFilter === 'visualizadas' ? 'primary' : 'secondary'"
+        (p-click)="filterVisualizadas()">
+      </po-button>
+      <po-button
+        p-label="Inscritas"
+        [p-kind]="currentFilter === 'inscritas' ? 'primary' : 'secondary'"
+        (p-click)="filterInscritas()">
+      </po-button>
+    </div>
+  </div>
+
+  <div class="po-row bulk-bar" *ngIf="selectedItems.length > 0">
+    <div class="po-sm-12 bulk-actions">
+      <span class="selected-count">{{ selectedItems.length }} vaga(s) selecionada(s)</span>
+      <po-button
+        p-label="Marcar como Visualizada"
+        p-kind="primary"
+        p-icon="an an-eye"
+        [p-loading]="bulkLoading"
+        (p-click)="bulkMarkAsViewed()">
+      </po-button>
+    </div>
+  </div>
+
+  <po-loading [p-loading]="loading"></po-loading>
+
+  <div *ngIf="hasError" class="po-row error-state">
+    <div class="po-sm-12 error-box">
+      <p>Erro ao carregar vagas. Tente novamente.</p>
+      <po-button p-label="Tentar novamente" p-kind="primary" (p-click)="retry()"></po-button>
+    </div>
+  </div>
+
+  <div *ngIf="jobs.length === 0 && !loading && !hasError" class="po-row empty-state">
+    <div class="po-sm-12 empty-box">
+      <p>Nenhuma vaga encontrada.</p>
+    </div>
+  </div>
+
+  <po-table
+    [p-columns]="columns"
+    [p-items]="jobs"
+    [p-loading]="loading"
+    p-sort
+    [p-select]="true"
+    [p-selected]="selectedItems"
+    (p-selectedChange)="onSelectedChange($any($event))"
+    p-select-key="id"
+    [p-page]="page"
+    [p-page-size]="pageSize"
+    [p-total]="total"
+    (p-pageChange)="goToPage($any($event))">
+    <ng-template p-table-cell-template let-column let-row>
+      <ng-container [ngSwitch]="column.property">
+        <ng-container *ngSwitchCase="'status'">
+          <po-tag
+            [p-value]="getJobStatusLabel(row)"
+            [p-type]="$any(getJobStatusType(row))">
+          </po-tag>
+        </ng-container>
+        <ng-container *ngSwitchCase="'actions'">
+          <div class="action-buttons-cell">
+            <po-button
+              p-icon="an an-document-text"
+              p-kind="secondary"
+              p-tooltip="Ver descrição"
+              aria-label="Ver descrição da vaga"
+              (p-click)="viewDescription(row)">
+            </po-button>
+            <po-button
+              *ngIf="!row.visualizada"
+              p-icon="an an-eye"
+              p-kind="primary"
+              p-tooltip="Marcar como visualizada"
+              aria-label="Marcar vaga como visualizada"
+              (p-click)="markAsViewed(row)">
+            </po-button>
+            <span *ngIf="row.visualizada" class="viewed-badge">Visto</span>
+          </div>
+        </ng-container>
+        <ng-container *ngSwitchCase="'id'">{{ row.id }}</ng-container>
+        <ng-container *ngSwitchCase="'company'">{{ row.company }}</ng-container>
+        <ng-container *ngSwitchCase="'name'">{{ row.name }}</ng-container>
+        <ng-container *ngSwitchCase="'workplace_type'">{{ row.workplace_type }}</ng-container>
+        <ng-container *ngSwitchCase="'published_date'">
+          {{ formatDate(row.published_date) }}
+        </ng-container>
+        <ng-container *ngSwitchDefault>
+          {{ row[column.property] }}
+        </ng-container>
+      </ng-container>
+    </ng-template>
+  </po-table>
+
+  <po-modal
+  p-title="{{ selectedJobForModal?.name || 'Descrição da Vaga' }}"
+  [p-visible]="showModal"
+  (p-visibleChange)="closeModal()"
+  (p-close)="closeModal()">
+  <div *ngIf="selectedJobForModal">
+    <p><strong>Empresa:</strong> {{ selectedJobForModal.company }}</p>
+    <p><strong>Tipo:</strong> {{ selectedJobForModal.workplace_type }}</p>
+    <po-divider></po-divider>
+    <div class="modal-description">{{ selectedJobForModal.description }}</div>
+    <po-divider></po-divider>
+    <po-button
+      p-label="Abrir no Gupy"
+      p-kind="primary"
+      p-icon="an an-external-link"
+      (p-click)="windowOpen(selectedJobForModal.url)">
+    </po-button>
+  </div>
+</po-modal>
+</po-page-default>

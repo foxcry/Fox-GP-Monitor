@@ -1,0 +1,19 @@
+filter:
+  workplace_types:
+    - remote
+  sort_by: publishedDate
+  search_term: ""  # opcional: "desenvolvedor", "estágio", etc.
+  state: ""        # opcional: "SP", "RJ", etc.
+  city: ""         # opcional
+
+monitor:
+  interval_minutes: 30
+  max_pages: 5          # máx cliques em "Carregar mais"
+
+notifications:
+  console: true
+  discord: false
+
+applications:
+  sync: false           # requer cookie de sessão
+  interval_minutes: 60

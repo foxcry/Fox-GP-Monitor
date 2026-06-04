@@ -1,0 +1,16 @@
+__pycache__
+*.pyc
+.env
+.git
+.gitignore
+data/
+node_modules/
+gupy-monitor-ui/node_modules/
+gupy-monitor-ui/.angular/
+gupy-monitor-ui/.vscode/
+*.md
+.DS_Store
+tests/
+alembic/
+.pytest_cache/
+.github/

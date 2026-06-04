@@ -9,6 +9,8 @@ import httpx
 from playwright.async_api import Page
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
+from src.collector.utils import _safe_extract_text, register_shared_client
+
 logger = logging.getLogger(__name__)
 
 SCRIPT_RE = re.compile(
@@ -32,6 +34,7 @@ def _get_shared_client() -> httpx.AsyncClient:
     global _shared_client
     if _shared_client is None:
         _shared_client = httpx.AsyncClient(timeout=30, headers=HEADERS, follow_redirects=True)
+        register_shared_client(_shared_client)
     return _shared_client
 
 
@@ -73,18 +76,7 @@ def _extract_id_from_url(url: str) -> int | None:
     return None
 
 
-async def _safe_extract_text(page: Page, selector: str, attr: str | None = None) -> str:
-    try:
-        if attr:
-            val = await page.get_attribute(selector, attr)
-            return val.strip() if val else ""
-        el = await page.query_selector(selector)
-        if el is None:
-            return ""
-        return (await el.inner_text()).strip()
-    except Exception:
-        logger.warning("Failed to extract text for '%s'", selector, exc_info=True)
-        return ""
+
 
 
 @retry(

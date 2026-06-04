@@ -4,6 +4,8 @@ from datetime import datetime
 
 import httpx
 
+from src.collector.utils import register_shared_client
+
 logger = logging.getLogger(__name__)
 
 _shared_client: httpx.AsyncClient | None = None
@@ -13,6 +15,7 @@ def _get_shared_client() -> httpx.AsyncClient:
     global _shared_client
     if _shared_client is None:
         _shared_client = httpx.AsyncClient(timeout=10)
+        register_shared_client(_shared_client)
     return _shared_client
 
 

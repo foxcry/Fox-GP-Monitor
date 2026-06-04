@@ -21,6 +21,7 @@ from starlette.requests import Request as StarletteRequest
 from starlette.responses import Response as StarletteResponse
 
 from src.config import load_config
+from src.collector.utils import close_shared_clients
 from src.database import get_engine, get_session_factory
 from src.models import Job
 
@@ -60,6 +61,7 @@ def _limit(limit_str: str):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     yield
+    await close_shared_clients()
     if _engine is not None:
         await _engine.dispose()
 

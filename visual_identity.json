@@ -1,0 +1,95 @@
+{
+  "url": "https://igabinete.com/",
+  "colors": [
+    "rgb(0, 0, 0)",
+    "rgb(255, 255, 255)",
+    "rgb(15, 23, 42)",
+    "lab(26.9569 -1.47016 -15.6993)",
+    "oklab(0.764996 -0.16946 0.0511031 / 0.2)",
+    "oklab(0.828004 0.0183412 0.188111 / 0.1)",
+    "lab(55.0481 -49.9246 15.93)",
+    "lab(94.9004 -17.0769 5.63836)",
+    "lab(66.9756 -58.27 19.5419)",
+    "lab(35.3675 -33.1188 8.04002)",
+    "lab(7.78673 1.82345 -15.0537)",
+    "lab(35.5623 -1.74978 -15.4316)",
+    "lab(44.4871 -41.0396 11.0361)",
+    "lab(48.0876 -2.03595 -16.5814)",
+    "lab(83.9203 -48.7124 13.8849)",
+    "oklab(0.999994 0.0000455678 0.0000200868 / 0.1)",
+    "lab(95.916 -1.21653 23.111)",
+    "lab(60.3514 40.5624 87.1228)",
+    "lab(93.0838 4.35197 -9.88284)",
+    "lab(41.088 68.9966 -91.995)",
+    "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+    "oklab(0.595996 -0.138824 0.0418584 / 0.1)",
+    "oklab(0.695996 -0.162107 0.0511875 / 0.2)",
+    "lab(75.0771 -60.7313 19.4147)",
+    "lab(65.5349 -2.25151 -14.5072)",
+    "oklab(0.999994 0.0000455678 0.0000200868 / 0.05)",
+    "lab(16.132 -0.318035 -14.6672)",
+    "lab(84.7652 -1.94535 -7.93337)",
+    "lab(98.1434 -0.369519 -1.05966)",
+    "lab(96.286 -0.852436 -2.46847)",
+    "oklab(0.828004 0.0183412 0.188112 / 0.8)",
+    "lab(80.1641 16.6016 99.2089)",
+    "oklab(0.769006 0.0640422 0.176756 / 0.2)",
+    "lab(37.8822 37.1699 52.2718)",
+    "lab(90.2247 -31.039 9.47084)",
+    "lab(28.8637 -26.9249 5.45986)",
+    "rgb(17, 24, 39)",
+    "lab(1.76974 1.32743 -9.28855)"
+  ],
+  "fonts": [
+    "DM Sans",
+    "DM Sans Fallback",
+    "system-ui",
+    "sans-serif",
+    "Playfair Display",
+    "Playfair Display Fallback",
+    "Georgia",
+    "serif"
+  ],
+  "headings": {
+    "h1": [
+      "A Gestão do Seu Mandato na Palma da Mão."
+    ],
+    "h2": [
+      "Por que escolher o iGabinete?",
+      "Seu gabinete não para. Seu sistema também não.",
+      "Tecnologia de ponta para sua gestão política",
+      "O que nossos clientes dizem",
+      "Tem alguma dúvida? Entre em contato"
+    ],
+    "h3": [
+      "Gestão de Eleitores",
+      "Ações de Campo",
+      "Inteligência de Dados",
+      "Modo Offline",
+      "Sincronização Automática",
+      "Login Seguro",
+      "Plano Vereador",
+      "Plano Deputado",
+      "Plano Majoritária",
+      "iGabinete Intelligence",
+      "Pronto para transformar seu mandato?",
+      "Produto",
+      "Suporte",
+      "Fique por dentro das novidades"
+    ]
+  },
+  "images": [
+    {
+      "src": "https://igabinete.com/_next/image?url=%2Figabinete_fundobranco_horizontal.png&w=384&q=75",
+      "alt": "iGabinete",
+      "width": 160,
+      "height": 40
+    },
+    {
+      "src": "https://igabinete.com/_next/image?url=%2Fstarnorte_logo_fundobranco.png&w=256&q=75",
+      "alt": "Starnorte",
+      "width": 96,
+      "height": 24
+    }
+  ]
+}

@@ -82,7 +82,13 @@ def load_config() -> dict:
     cfg["db_url"] = db_url
     cfg["discord_webhook"] = os.getenv("DISCORD_WEBHOOK_URL", "")
     cfg["gupy_session_cookie"] = os.getenv("GUPY_SESSION_COOKIE", "")
-    cfg["cors_origins"] = os.getenv("CORS_ORIGINS", "http://localhost:4200")
+    
+    # CORS configuration: default is strict, only localhost for dev
+    # In production, always set CORS_ORIGINS explicitly
+    cfg["cors_origins"] = os.getenv("CORS_ORIGINS", "")
+    if not cfg["cors_origins"]:
+        # Default to development-only origins
+        cfg["cors_origins"] = "http://localhost:4200,http://127.0.0.1:4200"
 
     return cfg
 

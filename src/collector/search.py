@@ -6,21 +6,9 @@ from playwright.async_api import Browser, BrowserContext, Page
 
 from src.collector.browser import managed_browser
 from src.collector.job_detail import extract_job_details, extract_job_via_playwright
+from src.collector.utils import _safe_extract_text
 
 logger = logging.getLogger(__name__)
-
-
-async def _safe_extract_text(page: Page, selector: str, attr: str | None = None) -> str:
-    try:
-        if attr:
-            return await page.get_attribute(selector, attr) or ""
-        el = await page.query_selector(selector)
-        if el is None:
-            return ""
-        return (await el.inner_text()).strip()
-    except Exception:
-        logger.exception("Failed to extract text for selector '%s'", selector)
-        return ""
 
 
 def _build_url(cfg: dict) -> str:

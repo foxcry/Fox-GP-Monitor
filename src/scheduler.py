@@ -2,6 +2,7 @@ import asyncio
 import logging
 import time
 from datetime import UTC, datetime
+from typing import Any, Dict, List
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from sqlalchemy import select
@@ -9,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from src.collector.applications import sync_applications
 from src.collector.search import collect_job_details, collect_job_urls
+from src.collector.utils import close_shared_clients
 from src.database import get_engine, get_session_factory
 from src.models import ApplicationLog, Job
 from src.notifier.console import notify_new_jobs
@@ -17,7 +19,7 @@ from src.notifier.discord import send_discord_webhook
 logger = logging.getLogger(__name__)
 
 
-async def _notify(cfg: dict, new_jobs: list, inserted: int, updated: int):
+async def _notify(cfg: Dict[str, Any], new_jobs: List[Dict], inserted: int, updated: int):
     """Dispatch notifications to both console and Discord."""
     notify_jobs = new_jobs if inserted > 0 else []
     if cfg["notifications"]["console"]:
@@ -26,7 +28,7 @@ async def _notify(cfg: dict, new_jobs: list, inserted: int, updated: int):
         await send_discord_webhook(cfg["discord_webhook"], notify_jobs, updated_count=updated)
 
 
-async def run_collect_jobs(cfg: dict, engine: AsyncEngine):
+async def run_collect_jobs(cfg: Dict[str, Any], engine: AsyncEngine):
     """Run a full job collection cycle: search, extract details, upsert into DB.
 
     Searches for job URLs via Playwright, extracts details via httpx/Playwright,
@@ -95,7 +97,7 @@ async def run_collect_jobs(cfg: dict, engine: AsyncEngine):
     await _notify(cfg, new_jobs, inserted, updated)
 
 
-async def run_sync_applications(cfg: dict, engine: AsyncEngine):
+async def run_sync_applications(cfg: Dict[str, Any], engine: AsyncEngine):
     """Sync application status from Gupy's my/applications page.
 
     Requires a valid GUPY_SESSION_COOKIE. Updates job records with current
@@ -144,7 +146,7 @@ async def run_sync_applications(cfg: dict, engine: AsyncEngine):
     logger.info("%d applications synced in %.1fs", len(apps), elapsed)
 
 
-async def start_monitor(cfg: dict):
+async def start_monitor(cfg: Dict[str, Any]):
     """Start the APScheduler-based monitoring loop.
 
     Initializes the database, schedules periodic job collection and application
@@ -182,4 +184,5 @@ async def start_monitor(cfg: dict):
         logger.info("Shutting down...")
         scheduler.shutdown()
     finally:
+        await close_shared_clients()
         await engine.dispose()

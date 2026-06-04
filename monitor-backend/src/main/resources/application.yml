@@ -1,0 +1,51 @@
+server:
+  port: 8000
+
+spring:
+  application:
+    name: monitor-backend
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/fox_gp_monitor}
+    username: ${DB_USER:gupy}
+    password: ${DB_PASSWORD:changeme}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 2
+      idle-timeout: 300000
+      connection-timeout: 20000
+      pool-name: GupyMonitorPool
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 20
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app-config:
+  discord-webhook-url: ${DISCORD_WEBHOOK_URL:}
+  gupy-session-cookie: ${GUPY_SESSION_COOKIE:}
+  cors-origins: ${CORS_ORIGINS:http://localhost:4200}
+  filter:
+    workplace-types:
+      - remote
+    sort-by: publishedDate
+    search-term: ""
+    state: ""
+    city: ""
+  monitor:
+    interval-minutes: 30
+    max-pages: 5
+  notifications:
+    console: true
+    discord: false
+  applications:
+    sync: false
+    interval-minutes: 60

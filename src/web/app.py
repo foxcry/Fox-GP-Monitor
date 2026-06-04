@@ -111,17 +111,6 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 app.add_middleware(SecurityHeadersMiddleware)
 
 
-@app.get("/health")
-async def health():
-    """Health check endpoint for Docker container probes."""
-    try:
-        async with lazy_session() as s:
-            await s.execute(select(1))
-        return {"status": "ok", "database": "connected"}
-    except Exception as e:
-        return JSONResponse({"status": "error", "database": str(e)}, status_code=503)
-
-
 @app.get("/api/health")
 async def api_health():
     """API health check endpoint."""

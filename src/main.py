@@ -2,6 +2,7 @@ import asyncio
 import csv
 import json
 import logging
+import sys
 from datetime import UTC
 from pathlib import Path
 
@@ -229,7 +230,6 @@ def export(
         data = [j.to_dict() for j in jobs]
 
         if format == "csv":
-            import sys
             fieldnames = data[0].keys() if data else []
             if output:
                 with open(output, "w", newline="") as fh:

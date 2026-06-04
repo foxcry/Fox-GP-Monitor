@@ -53,6 +53,7 @@ async def send_discord_webhook(webhook_url: str, jobs: list[dict], updated_count
     for i in range(0, len(embeds), 10):
         batch = embeds[i:i + 10]
         payload = {"embeds": batch}
+        last_error: Exception | None = None
         for attempt in range(3):
             try:
                 r = await client.post(webhook_url, json=payload)
@@ -70,12 +71,13 @@ async def send_discord_webhook(webhook_url: str, jobs: list[dict], updated_count
                 logger.warning("Discord timeout (attempt %d), retrying in %ds", attempt + 1, wait)
                 await asyncio.sleep(wait)
             except Exception as e:
+                last_error = e
                 if attempt < 2:
                     wait = 2 ** attempt
                     logger.warning("Discord send failed (attempt %d), retrying in %ds: %s", attempt + 1, wait, e)
                     await asyncio.sleep(wait)
         else:
-            logger.exception("Failed to send Discord batch after 3 attempts")
+            logger.error("Failed to send Discord batch after 3 attempts: %s", last_error)
 
     logger.info("Discord notified: %d batches for %d jobs", result["batches_sent"], len(jobs))
     return result

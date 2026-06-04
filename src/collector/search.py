@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import time
+from urllib.parse import quote
 
 from playwright.async_api import Browser, BrowserContext, Page
 
@@ -25,11 +26,11 @@ def _build_url(cfg: dict) -> str:
     workplace = "&workplaceTypes[]=".join(f["workplace_types"])
     url = f"https://portal.gupy.io/job-search/sortBy={f['sort_by']}&workplaceTypes[]={workplace}"
     if f.get("search_term"):
-        url += f"&searchTerm={f['search_term']}"
+        url += f"&searchTerm={quote(f['search_term'])}"
     if f.get("state"):
-        url += f"&state={f['state']}"
+        url += f"&state={quote(f['state'])}"
     if f.get("city"):
-        url += f"&city={f['city']}"
+        url += f"&city={quote(f['city'])}"
     return url
 
 
@@ -62,12 +63,14 @@ async def _collect_job_urls_inner(
     try:
         await page.goto(url, wait_until="domcontentloaded", timeout=60_000)
     except Exception:
-        logger.exception("Failed to load URL")
+        logger.exception("Failed to load URL %s", url)
+        await page.close()
+        return []
 
     try:
         await page.wait_for_selector('a[href*="/job/"]', timeout=15_000)
     except Exception:
-        logger.exception("No job links found on initial load")
+        logger.warning("No job links found on initial load")
 
     await _collect_links(page, seen, ordered)
     logger.debug("Initial link collection took %.1fs", time.monotonic() - t_start)

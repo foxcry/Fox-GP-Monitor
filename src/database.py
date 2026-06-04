@@ -44,7 +44,7 @@ def get_session_factory(engine) -> async_sessionmaker[AsyncSession]:
     return async_sessionmaker(engine, expire_on_commit=False)
 
 
-async def run_migrations(db_url: str | None = None):
+def run_migrations(db_url: str | None = None):
     """Run Alembic migrations up to the latest revision.
 
     Args:

@@ -41,7 +41,6 @@ async def run_collect_jobs(cfg: Dict[str, Any], engine: AsyncEngine):
     t0 = time.monotonic()
     logger.info("Collecting remote jobs...")
 
-    # TODO: wrap browser usage in try/finally once context manager is available
     urls = await collect_job_urls(cfg)
     if not urls:
         logger.info("No URLs found")
@@ -63,6 +62,7 @@ async def run_collect_jobs(cfg: Dict[str, Any], engine: AsyncEngine):
         return
 
     inserted = 0
+    new_job_dicts: list[dict] = []
     async with session_factory() as session:
         result = await session.execute(select(Job).where(Job.id.in_(job_ids)))
         existing_map = {j.id: j for j in result.scalars().all()}
@@ -86,6 +86,7 @@ async def run_collect_jobs(cfg: Dict[str, Any], engine: AsyncEngine):
             else:
                 session.add(Job(**jd))
                 inserted += 1
+                new_job_dicts.append(jd)
         await session.commit()
 
     updated = len(new_jobs) - inserted
@@ -94,7 +95,7 @@ async def run_collect_jobs(cfg: Dict[str, Any], engine: AsyncEngine):
         "%d new, %d updated in %.1fs", inserted, updated, elapsed,
     )
 
-    await _notify(cfg, new_jobs, inserted, updated)
+    await _notify(cfg, new_job_dicts, inserted, updated)
 
 
 async def run_sync_applications(cfg: Dict[str, Any], engine: AsyncEngine):
@@ -115,7 +116,6 @@ async def run_sync_applications(cfg: Dict[str, Any], engine: AsyncEngine):
 
     t0 = time.monotonic()
     logger.info("Syncing applications...")
-    # TODO: wrap browser usage in try/finally once context manager is available
     apps = await sync_applications(cfg["gupy_session_cookie"])
     if not apps:
         return

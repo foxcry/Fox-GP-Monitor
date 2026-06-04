@@ -1,7 +1,7 @@
-import asyncio
 import logging
 from datetime import UTC, datetime
-from functools import wraps
+
+from tenacity import retry, stop_after_attempt, wait_fixed
 
 from src.collector.browser import managed_browser
 
@@ -11,26 +11,7 @@ BASE_URL = "https://portal.gupy.io/my/applications"
 LOGIN_URL = "https://login.gupy.io/candidates/signin"
 
 
-def async_retry(max_retries=1):
-    """Decorator that retries an async function up to max_retries times on failure."""
-    def decorator(func):
-        @wraps(func)
-        async def wrapper(*args, **kwargs):
-            last_exception = None
-            for attempt in range(max_retries + 1):
-                try:
-                    return await func(*args, **kwargs)
-                except Exception as e:
-                    last_exception = e
-                    if attempt < max_retries:
-                        logger.warning("Retry %d/%d after error: %s", attempt + 1, max_retries, e)
-                        await asyncio.sleep(2)
-            raise last_exception
-        return wrapper
-    return decorator
-
-
-@async_retry(max_retries=1)
+@retry(stop=stop_after_attempt(2), wait=wait_fixed(2))
 async def sync_applications(session_cookie: str, cookie_name: str = "__session") -> list[dict]:
     """Navigate to Gupy's my/applications page and extract application statuses."""
     if not session_cookie:
